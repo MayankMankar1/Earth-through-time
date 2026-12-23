@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset=utf8><style>body{margin:0;background:#000}</style><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';import {Engine} from './js/engine.js';import {makeContext} from './js/context.js';import {Film} from './js/film.js';
+const q=new URLSearchParams(location.search);const W=+(q.get('w')||960),H=+(q.get('h')||402);
+const cv=document.getElementById('c');cv.width=W;cv.height=H;
+try{
+const e=new Engine(cv,{msaa:+(q.get('msaa')||4),shadow:+(q.get('sh')||1024),cloudSteps:+(q.get('cs')||28),volSteps:14,noiseN:48,cloud:.5});e.r.setSize(W,H,false);e.setSize(W,H);
+const ctx=await makeContext(e);
+const names=q.get('ch').split(',');const mods=await Promise.all(names.map(n=>import('./js/chapters/'+n+'.js')));
+const f=new Film(e,mods.map(m=>m.default),ctx);window.F=f;window.__film=f;window.E=e;window.T3=THREE;
+window.shoot=async(ch,t)=>{const c=f.ch.find(c=>c.id===ch)||f.ch[0];const T=c.t0+Math.min(t,c.dur-.01);const sh=f.shotAt(T);await f.load(sh.ch,sh.set);const i=f.shots.indexOf(sh);if(sh.diss&&T-sh.t0<sh.diss&&i>0)await f.load(f.shots[i-1].ch,f.shots[i-1].set);const a=performance.now();f.render(T);const gl=e.r.getContext();gl.finish();const u=cv.toDataURL('image/jpeg',.92);return{u,ms:performance.now()-a,info:{tris:e.r.info.render.triangles,progs:e.r.info.programs?.length}}};
+window.stats=async()=>{const o=[];for(const c of F.ch)for(const n of [...new Set(c.shots.map(s=>s.set))]){await F.load(c,n);const a=E.r.info.programs.length;const sh=c.shots.find(s=>s.set===n);F.warm(F.set(sh),sh);const b=E.r.info.programs.length;o.push(c.id+'/'+n+' '+a+'>'+b);F.evict(()=>false)}return o.join('  ')};window.ready=true}catch(err){window.err=String(err.stack||err);console.error(err)}
+</script>

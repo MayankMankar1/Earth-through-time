@@ -1,0 +1,10 @@
+// Under water: seabed, surface seen from below, and shared light settings.
+import * as THREE from 'three';
+import {newSet,mat,mesh} from './engine.js';
+import {V,fb} from './kit.js';
+import {terrain} from './terrain.js';
+export function seaSet(eng,o={}){const s=newSet({mode:'water',near:.03,far:400,waterY:o.waterY??18,water:{abs:o.abs||[.11,.036,.026],col:o.col||[.055,.27,.36],deep:o.deep||[.004,.030,.055]},caustic:o.caustic??.75,sunDir:(o.sun||V(.25,.9,.2)).clone().normalize(),sunCol:o.sunCol||[5,5.6,5.4],shadowSize:o.shadowSize??14,grade:{exp:.9,bloom:.55,vig:.6,sat:1.12,con:1.12,...(o.grade||{})},vol:o.vol===null?null:{density:0,max:o.volMax??60,rays:o.rays??1,gain:1},blur:.4});
+ s.sunLight.color.setRGB(...(o.key||[2.6,3.2,3.1]));eng.constEnv(s,o.envTop||[.30,.62,.72],o.envBot||[.035,.075,.075]);
+ if(o.surface!==false){const g=new THREE.PlaneGeometry(700,700,1,1);g.rotateX(Math.PI/2);const m=mat(eng,{key:'under',params:{side:THREE.DoubleSide,roughness:1},uniforms:{uSC:{value:V(...(o.surfCol||[1.5,3.0,3.3]))},uDC:{value:V(...(o.col||[.055,.27,.36]))}},noise:false,fHead:'uniform vec3 uSC,uDC;vec3 uo;',color:`{vec3 v=normalize(vWP-cameraPosition);vec2 q=vWP.xz;float n1=vnoise2(q*.35+uT*.35)+.5*vnoise2(q*.9-uT*.5)+.25*vnoise2(q*2.3+uT*.8);float n2=vnoise2(q*.35+7.+uT*.32)+.5*vnoise2(q*.9+5.+uT*.47)+.25*vnoise2(q*2.3-uT*.7);vec2 s=(vec2(n1,n2)-.875)*.62;float up=v.y;float cr=smoothstep(.60,.74,up+s.x*.55+s.y*.25);vec3 sd=normalize(uSunDir+vec3(s.x,0.,s.y)*.9);float gl=pow(max(dot(v,sd),0.),46.);uo=mix(uDC*.9,uSC,cr*.75)+uSC*gl*5.*step(.35,up);uo+=uSC*pow(sat(n1*n2*.62),5.)*.5;}`,out:'outgoingLight=uo;'});const me=mesh(g,m,{cast:false,receive:false,noCull:true});me.position.y=s.waterY;s.scene.add(me)}
+ return s}
+export const seabed=(a=1,sc=1)=>({h:(x,z)=>((fb(x*.05*sc,z*.05*sc,4)-.5)*2.6+(fb(x*.5*sc,z*.5*sc,3)-.5)*.28+Math.sin((x*.8+z*.35+fb(x*.3,z*.3,2)*4)*6*sc)*.018)*a,size:240,ox:0,oz:0,normal(x,z,e=.3){return new THREE.Vector3(-(this.h(x+e,z)-this.h(x-e,z)),2*e,-(this.h(x,z+e)-this.h(x,z-e))).normalize()}});

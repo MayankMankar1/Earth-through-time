@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earth Through Time</title>
+<meta name="claude:search" content="A continuous cinematic film of Earth's 4.5-billion-year history, rendered live in 3D: the birth of the planet, the Moon-forming collision, the first oceans, early life, Snowball Earth, the Cambrian explosion, the Great Dying, the dinosaurs, the Chicxulub impact, mammals, human evolution and modern civilisation. With narration, an orchestral score, a timeline, and play, pause, rewind and chapter controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/film.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
+</head>
+<body class="intro">
+<main id="stage" aria-label="Earth Through Time, a film">
+  <div id="frame">
+    <canvas id="c" width="960" height="402" aria-hidden="true"></canvas>
+    <div id="titles" aria-live="polite">
+      <div id="main" class="t"><h2>Earth Through Time</h2></div>
+      <div id="card" class="t"><p class="per"></p><h2></h2><p class="dat"></p></div>
+      <div id="spec" class="t"><p class="nm"></p><p class="ds"></p></div>
+      <div id="scale" class="t"><div class="bar"><i></i></div><div class="tick"><b></b><span></span></div><p class="l"></p><p class="r"></p></div>
+    </div>
+    <div id="wait" hidden><span></span></div>
+  </div>
+
+  <header id="top">
+    <p id="where"><span id="wname"></span></p>
+    <p id="clock" aria-hidden="true"><span id="yrs"></span><span id="ago"></span></p>
+  </header>
+  <p id="cap" aria-live="off"></p>
+
+  <div id="ui">
+    <div id="time">
+      <div id="tl" role="slider" tabindex="0" aria-label="Film timeline" aria-valuemin="0" aria-valuemax="698" aria-valuenow="0"></div>
+      <div id="tip" aria-hidden="true"><b></b><span></span></div>
+      <div id="deep" aria-hidden="true"><div id="deepbar"></div><i id="now"></i></div>
+      <p id="deeplab" aria-hidden="true"><span>4.6 billion years ago</span><span>true scale</span><span>today</span></p>
+    </div>
+    <div id="ctl">
+      <div class="g">
+        <button id="bRew" title="Rewind (hold J)" aria-label="Rewind"><svg viewBox="0 0 24 24"><path d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></svg></button>
+        <button id="bPrev" title="Previous chapter (P)" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M6 6h1.8v12H6zM19 6v12L9 12z"/></svg></button>
+        <button id="bPlay" class="big" title="Play or pause (Space)" aria-label="Play"><svg viewBox="0 0 24 24"><path class="pl" d="M8 5.2v13.6L19 12z"/><path class="pa" d="M7 5.5h3.4v13H7zM13.6 5.5H17v13h-3.4z"/></svg></button>
+        <button id="bNext" title="Next chapter (N)" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M16.2 6H18v12h-1.8zM5 6l10 6-10 6z"/></svg></button>
+        <button id="bRep" title="Replay this chapter (R)" aria-label="Replay this chapter"><svg viewBox="0 0 24 24"><path d="M12 5.5V2.6L7.2 6.4 12 10.2V7.3a5.2 5.2 0 1 1-5.2 5.2H5A7 7 0 1 0 12 5.5z"/></svg></button>
+        <p id="tc"></p>
+      </div>
+      <div class="g r">
+        <button id="bChap" class="txt" aria-expanded="false" aria-controls="chaps">Chapters</button>
+        <button id="bCap" class="txt" aria-pressed="true" title="Subtitles (C)">Subtitles</button>
+        <button id="bQ" class="txt" title="Picture quality" aria-haspopup="menu">Auto</button>
+        <span id="vol"><button id="bMute" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path class="on" d="M14.6 8.7a4.6 4.6 0 0 1 0 6.6M16.8 6.4a7.8 7.8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="off" d="M15 9.6l5 5M20 9.6l-5 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><input id="vr" type="range" min="0" max="1" step="0.01" value="0.9" aria-label="Volume"></span>
+        <button id="bFull" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9.5V4h5.5M14.5 4H20v5.5M20 14.5V20h-5.5M9.5 20H4v-5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <nav id="chaps" hidden aria-label="Chapters"></nav>
+
+  <section id="intro">
+    <h1>Earth Through Time</h1>
+    <p class="sub">The 4.5-billion-year story of a planet, in eleven and a half minutes.</p>
+    <button id="go" disabled><span id="goT">Gathering dust</span><i id="goB"></i></button>
+    <p class="note">Every frame is rendered live, with narration and score. Best with headphones, in a dark room, on a computer with a good graphics chip.</p>
+    <noscript><p class="note">This film needs JavaScript to run.</p></noscript>
+  </section>
+
+  <section id="end" hidden>
+    <div>
+      <h2>Earth Through Time</h2>
+      <p><button id="again" class="txt">Watch again</button><button id="tochap" class="txt">Choose a chapter</button></p>
+      <div id="cred"></div>
+    </div>
+  </section>
+</main>
+<script>
+// if the film's own code cannot load, say so instead of waiting for ever
+addEventListener('error',function(e){var t=e.target;if(window.__film||!t||t.tagName!=='SCRIPT')return;document.body.classList.add('fatal');document.querySelector('#intro .sub').textContent='The film could not be loaded. Please check your connection and reload the page.'},true);
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
